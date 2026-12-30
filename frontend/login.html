@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | Email Marketing Analytics Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="login-body">
+  <div class="login-wrapper">
+    <div class="login-brand-panel">
+      <div class="brand-logo">
+        <span class="logo-mark">EM</span>
+        <div>
+          <h2>PulseMail Analytics</h2>
+          <p>Campaign &amp; Segmentation Suite</p>
+        </div>
+      </div>
+      <h1>Data-driven email marketing made transparent.</h1>
+      <p class="brand-copy">
+        Manage customer audiences, validate data hygiene, enforce consent eligibility,
+        and analyze campaign performance from a unified analytics workspace.
+      </p>
+      <ul class="brand-features">
+        <li>7-Rule Automated Data Quality Engine</li>
+        <li>Consent-Aware Audience Segmentation</li>
+        <li>Simulated Campaign Performance Analytics</li>
+        <li>Exportable CSV &amp; Excel Executive Reports</li>
+      </ul>
+      <div class="brand-note">
+        <strong>Portfolio Note:</strong> Fictional sample data &amp; simulated campaign metrics only.
+        No live emails are dispatched.
+      </div>
+    </div>
+
+    <div class="login-form-panel">
+      <div class="login-card">
+        <h2>Administrator Sign In</h2>
+        <p class="muted">Enter your credentials to access the dashboard.</p>
+
+        <div id="login-alert" class="alert alert-error hidden"></div>
+
+        <form id="login-form" autocomplete="off">
+          <div class="form-group">
+            <label for="username">Username or Email</label>
+            <input type="text" id="username" name="username" placeholder="e.g. admin" required autofocus />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required />
+          </div>
+
+          <button type="submit" id="login-btn" class="btn btn-primary btn-block">
+            Sign In to Dashboard
+          </button>
+        </form>
+
+        <div class="login-hint">
+          <p><strong>First-time setup?</strong> Initialize a dev administrator account with:</p>
+          <code>python -m database.init_db --dev-admin --seed</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('login-form');
+    const alertBox = document.getElementById('login-alert');
+    const btn = document.getElementById('login-btn');
+
+    function showError(msg) {
+      alertBox.textContent = msg;
+      alertBox.classList.remove('hidden');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value.trim(),
+            password: document.getElementById('password').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'Unable to sign in. Please check your credentials.');
+          btn.disabled = false;
+          btn.textContent = 'Sign In to Dashboard';
+          return;
+        }
+        window.location.href = '/';
+      } catch (err) {
+        showError('Network error while connecting to the server.');
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Dashboard';
+      }
+    });
+  </script>
+</body>
+</html>
